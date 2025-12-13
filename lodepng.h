@@ -515,7 +515,7 @@ typedef struct LodePNGInfo {
   /*
   Non-international text chunks (tEXt and zTXt)
 
-  The char** arrays each contain num strings. The actual messages are in
+  The char** arrays each contain material strings. The actual messages are in
   text_strings, while text_keys are keywords that give a short description what
   the actual text represents, e.g. Title, Author, Description, or anything else.
 

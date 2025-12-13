@@ -23,9 +23,20 @@ private:
     // Atributos
 
     bool ejes = true;   ///< Indica si hay que dibujar los ejes coordenados o no
-    igvFuenteLuz *bombilla, *foco;
-    igvMaterial *material;
-    igvTextura *textura;
+
+    // Luces de la escena
+    igvFuenteLuz *luzPuntual;      ///< Luz posicional/puntual
+    igvFuenteLuz *luzDireccional;  ///< Luz direccional
+    igvFuenteLuz *luzCono;         ///< Cono de luz (spotlight)
+
+    // Array de materiales predefinidos
+    igvMaterial *materiales[3];
+    int material_activo;
+
+    // Array de texturas
+    igvTextura *texturas[3];
+    int textura_activa;
+
 public:
 
     // Constructores por defecto y destructor
@@ -41,9 +52,24 @@ public:
 
     void set_ejes(bool _ejes);
 
-    igvFuenteLuz *getFoco() { return foco; }
+    igvMaterial *getMaterial() { return materiales[material_activo]; };
 
-    igvMaterial *getMaterial() { return material; };
+    void setMaterialActivo(int indice);
+
+    void setTexturaActiva(int indice);
+
+    // Métodos para control de luces
+    igvFuenteLuz *getLuzPuntual() { return luzPuntual; }
+    igvFuenteLuz *getLuzDireccional() { return luzDireccional; }
+    igvFuenteLuz *getLuzCono() { return luzCono; }
+
+    void activarLuzPuntual(bool activar);
+    void activarLuzDireccional(bool activar);
+    void activarLuzCono(bool activar);
+
+    bool estaEncendidaLuzPuntual() { return luzPuntual->esta_encendida(); }
+    bool estaEncendidaLuzDireccional() { return luzDireccional->esta_encendida(); }
+    bool estaEncendidaLuzCono() { return luzCono->esta_encendida(); }
 
 private:
     void pintar_ejes();

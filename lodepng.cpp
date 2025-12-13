@@ -718,7 +718,7 @@ static unsigned HuffmanTree_makeTable(HuffmanTree* tree) {
     numpresent++;
 
     if(l <= FIRSTBITS) {
-      /*short symbol, fully in first table, replicated num times if l < FIRSTBITS*/
+      /*short symbol, fully in first table, replicated material times if l < FIRSTBITS*/
       unsigned num = 1u << (FIRSTBITS - l);
       unsigned j;
       for(j = 0; j < num; ++j) {

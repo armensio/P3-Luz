@@ -3,15 +3,15 @@
 
 #include "igvInterfaz.h"
 
-// Aplicaci�n del patr�n de dise�o Singleton
+// Aplicación del patrón de diseño Singleton
 igvInterfaz *igvInterfaz::_instancia = nullptr;
 
-// M�todos p�blicos ----------------------------------------
+// Métodos públicos ----------------------------------------
 
 /**
- * M�todo para acceder al objeto �nico de la clase, en aplicaci�n del patr�n de
- * dise�o Singleton
- * @return Una referencia al objeto �nico de la clase
+ * Método para acceder al objeto único de la clase, en aplicación del patrón de
+ * diseño Singleton
+ * @return Una referencia al objeto único de la clase
  */
 igvInterfaz &igvInterfaz::getInstancia() {
     if (!_instancia) {
@@ -24,33 +24,33 @@ igvInterfaz &igvInterfaz::getInstancia() {
 /**
  * Crea el mundo que se visualiza en la ventana
  */
-void igvInterfaz::crear_mundo() {  // inicia la c�mara
+void igvInterfaz::crear_mundo() {  // inicia la cámara
     _instancia->camara.set(IGV_PARALELA, {6.0, 4.0, 8}, {0, 0, 0}, {0, 1.0, 0}, -1 * 4.5, 1 * 4.5, -1 * 4.5, 1 * 4.5, 1,
                            200);
 }
 
 /**
- * Inicializa todos los par�metros para crear una ventana de visualizaci�n
- * @param argc N�mero de par�metros por l�nea de comandos al ejecutar la
- *             aplicaci�n
- * @param argv Par�metros por l�nea de comandos al ejecutar la aplicaci�n
- * @param _ancho_ventana Ancho inicial de la ventana de visualizaci�n
- * @param _alto_ventana Alto inicial de la ventana de visualizaci�n
- * @param _pos_X Coordenada X de la posici�n inicial de la ventana de
- *               visualizaci�n
- * @param _pos_Y Coordenada Y de la posici�n inicial de la ventana de
- *               visualizaci�n
- * @param _titulo T�tulo de la ventana de visualizaci�n
- * @pre Se asume que todos los par�metros tienen valores v�lidos
+ * Inicializa todos los parámetros para crear una ventana de visualización
+ * @param argc Número de parámetros por línea de comandos al ejecutar la
+ *             aplicación
+ * @param argv Parámetros por línea de comandos al ejecutar la aplicación
+ * @param _ancho_ventana Ancho inicial de la ventana de visualización
+ * @param _alto_ventana Alto inicial de la ventana de visualización
+ * @param _pos_X Coordenada X de la posición inicial de la ventana de
+ *               visualización
+ * @param _pos_Y Coordenada Y de la posición inicial de la ventana de
+ *               visualización
+ * @param _titulo Título de la ventana de visualización
+ * @pre Se asume que todos los parámetros tienen valores válidos
  * @post Cambia el alto y ancho de ventana almacenado en el objeto
  */
 void
 igvInterfaz::configura_entorno(int argc, char **argv, int _ancho_ventana, int _alto_ventana, int _pos_X, int _pos_Y,
-                               std::string _titulo) {  // inicializaci�n de las variables de la interfaz
+                               std::string _titulo) {  // inicialización de las variables de la interfaz
     ancho_ventana = _ancho_ventana;
     alto_ventana = _alto_ventana;
 
-    // inicializaci�n de la ventana de visualizaci�n
+    // inicialización de la ventana de visualización
     glutInit(&argc, argv);
     glutInitDisplayMode(GLUT_RGB | GLUT_DOUBLE | GLUT_DEPTH);
     glutInitWindowSize(_ancho_ventana, _alto_ventana);
@@ -69,100 +69,185 @@ igvInterfaz::configura_entorno(int argc, char **argv, int _ancho_ventana, int _a
 }
 
 /**
- * M�todo para visualizar la escena y esperar a eventos sobre la interfaz
+ * Método para visualizar la escena y esperar a eventos sobre la interfaz
  */
 void igvInterfaz::inicia_bucle_visualizacion() {
-    glutMainLoop(); // inicia el bucle de visualizaci�n de GLUT
+    glutMainLoop(); // inicia el bucle de visualización de GLUT
 }
 
 /**
- * M�todo para el control de eventos de teclado producidos exclusivamente
- * por las teclas de funci�n (F1...F12) y de direcci�n (flechas, insert, avanzar
- * y retroceder p�gina, e inicio y fin)
- * @param key C�digo que identifica a la tecla pulsada
- * @param x Coordenada X de la posici�n del cursor en la ventana al pulsar la
+ * Método para el control de eventos de teclado producidos exclusivamente
+ * por las teclas de función (F1...F12) y de dirección (flechas, insert, avanzar
+ * y retroceder página, e inicio y fin)
+ * @param key Código que identifica a la tecla pulsada
+ * @param x Coordenada X de la posición del cursor en la ventana al pulsar la
  *        tecla
- * @param y Coordenada Y de la posici�n del cursor en la ventana al pulsar la
+ * @param y Coordenada Y de la posición del cursor en la ventana al pulsar la
  *        tecla
  */
-void igvInterfaz::specialFunc(int key, int x,
-                              int y) {
-    // TODO: Apartado E: manejo de las teclas especiales del teclado para mover la posici�n del foco
-    switch (key) {
-        case GLUT_KEY_DOWN:
-            _instancia->escena.getFoco()->mover(0, -0.2, 0);
-            break;
-        case GLUT_KEY_UP:
-            _instancia->escena.getFoco()->mover(0, 0.2, 0);
-            break;
-        case GLUT_KEY_RIGHT:
-            _instancia->escena.getFoco()->mover(0.2, 0, 0);
-            break;
-        case GLUT_KEY_LEFT:
-            _instancia->escena.getFoco()->mover(-0.2, 0, 0);
-            break;
+void igvInterfaz::specialFunc(int key, int x, int y) {
+    /*
+    // Control de movimiento de luces según el modo activo
+    float incremento = 0.2;
+
+    if(_instancia->luz_moviendo == LUZ_PUNTUAL) {
+        // Mover luz puntual
+        switch (key) {
+            case GLUT_KEY_UP:
+                _instancia->escena.getLuzPuntual()->mover(0, incremento, 0);
+                break;
+            case GLUT_KEY_DOWN:
+                _instancia->escena.getLuzPuntual()->mover(0, -incremento, 0);
+                break;
+            case GLUT_KEY_RIGHT:
+                _instancia->escena.getLuzPuntual()->mover(incremento, 0, 0);
+                break;
+            case GLUT_KEY_LEFT:
+                _instancia->escena.getLuzPuntual()->mover(-incremento, 0, 0);
+                break;
+            case 'Z':
+                _instancia->escena.getLuzPuntual()->mover(0, 0, -incremento);
+                break;
+            case 13:
+                _instancia->escena.getLuzPuntual()->mover(0, 0, incremento);
+                break;
+        }
+    } else if(_instancia->luz_moviendo == LUZ_CONO) {
+        // Mover cono de luz
+        switch (key) {
+            case GLUT_KEY_UP:
+                _instancia->escena.getLuzCono()->mover(0, incremento, 0);
+                break;
+            case GLUT_KEY_DOWN:
+                _instancia->escena.getLuzCono()->mover(0, -incremento, 0);
+                break;
+            case GLUT_KEY_RIGHT:
+                _instancia->escena.getLuzCono()->mover(incremento, 0, 0);
+                break;
+            case GLUT_KEY_LEFT:
+                _instancia->escena.getLuzCono()->mover(-incremento, 0, 0);
+                break;
+            case GLUT_KEY_PAGE_UP:
+                _instancia->escena.getLuzCono()->mover(0, 0, -incremento);
+                break;
+            case GLUT_KEY_PAGE_DOWN:
+                _instancia->escena.getLuzCono()->mover(0, 0, incremento);
+                break;
+        }
     }
+
     glutPostRedisplay(); // renueva el contenido de la ventana de vision
+     */
 }
 
+float incremento = 0.2;
 /**
- * M�todo para control de eventos del teclado
- * @param key C�digo de la tecla pulsada
- * @param x Coordenada X de la posici�n del cursor del rat�n en el momento del
+ * Método para control de eventos del teclado
+ * @param key Código de la tecla pulsada
+ * @param x Coordenada X de la posición del cursor del ratón en el momento del
  *          evento de teclado
- * @param y Coordenada Y de la posici�n del cursor del rat�n en el momento del
+ * @param y Coordenada Y de la posición del cursor del ratón en el momento del
  *          evento de teclado
- * @pre Se asume que todos los par�metros tienen valores v�lidos
+ * @pre Se asume que todos los parámetros tienen valores válidos
  * @post Los atributos de la clase pueden cambiar, dependiendo de la tecla pulsada
  */
 void igvInterfaz::keyboardFunc(unsigned char key, int x, int y) {
     switch (key) {
-        case 'd': // Apartado E: aumentar en 0.1 la componente R del coeficiente difuso del material
+        case 'd': // aumentar en 0.1 la componente R del coeficiente difuso del material
             _instancia->escena.getMaterial()->incrementarRDifuso(0.1);
             break;
-        case 'D': // Apartado E: disminuir en 0.1 la componente R del coeficiente difuso del material
+        case 'D': // disminuir en 0.1 la componente R del coeficiente difuso del material
             _instancia->escena.getMaterial()->incrementarRDifuso(-0.1);
             break;
-        case 's': // Apartado E: aumentar en 0.1 la componente R del coeficiente especular del material
+        case 's': // aumentar en 0.1 la componente R del coeficiente especular del material
             _instancia->escena.getMaterial()->incrementarREspecular(0.1);
             break;
-        case 'S': // Apartado E: disminuir en 0.1 la componente R del coeficiente especular del material
+        case 'S': // disminuir en 0.1 la componente R del coeficiente especular del material
             _instancia->escena.getMaterial()->incrementarREspecular(-0.1);
             break;
-        case 'p': // Apartado E: aumentar en 10 el exponente de Phong del material
+        case 'p': // aumentar en 10 el exponente de Phong del material
             _instancia->escena.getMaterial()->incrementarExpPhong(10);
             break;
-        case 'P': // Apartado E: disminuir en 10 el exponente de Phong del material
+        case 'P': // disminuir en 10 el exponente de Phong del material
             _instancia->escena.getMaterial()->incrementarExpPhong(-10);
             break;
-        case 'e': // activa/desactiva la visualizaci�n de los ejes
+        case 'e': // activa/desactiva la visualización de los ejes
             _instancia->escena.set_ejes(!_instancia->escena.get_ejes());
             break;
         case 27: // tecla de escape para SALIR
             exit(1);
             break;
+
+        case 'y':
+            if(_instancia->luz_moviendo == LUZ_PUNTUAL) {
+                _instancia->escena.getLuzPuntual()->mover(0, incremento, 0);
+            }
+            if(_instancia->luz_moviendo == LUZ_CONO) {
+                _instancia->escena.getLuzCono()->mover(0, incremento, 0);
+            }
+            break;
+        case 'Y':
+            if(_instancia->luz_moviendo == LUZ_PUNTUAL) {
+                _instancia->escena.getLuzPuntual()->mover(0, -incremento, 0);
+            }
+            if(_instancia->luz_moviendo == LUZ_CONO) {
+                _instancia->escena.getLuzCono()->mover(0, -incremento, 0);
+            }
+            break;
+        case 'x':
+            if(_instancia->luz_moviendo == LUZ_PUNTUAL) {
+                _instancia->escena.getLuzPuntual()->mover(incremento, 0, 0);
+            }
+            if(_instancia->luz_moviendo == LUZ_CONO) {
+                _instancia->escena.getLuzCono()->mover(incremento, 0, 0);
+            }
+            break;
+        case 'X':
+            if(_instancia->luz_moviendo == LUZ_PUNTUAL) {
+                _instancia->escena.getLuzPuntual()->mover(-incremento, 0, 0);
+            }
+            if(_instancia->luz_moviendo == LUZ_CONO) {
+                _instancia->escena.getLuzCono()->mover(-incremento, 0, 0);
+            }
+            break;
+        case 'z':
+            if(_instancia->luz_moviendo == LUZ_PUNTUAL) {
+                _instancia->escena.getLuzPuntual()->mover(0, 0, incremento);
+            }
+            if(_instancia->luz_moviendo == LUZ_CONO) {
+                _instancia->escena.getLuzCono()->mover(0, 0, incremento);
+            }
+            break;
+        case 'Z':
+            if(_instancia->luz_moviendo == LUZ_PUNTUAL) {
+                _instancia->escena.getLuzPuntual()->mover(0, 0, -incremento);
+            }
+            if(_instancia->luz_moviendo == LUZ_CONO) {
+                _instancia->escena.getLuzCono()->mover(0, 0, -incremento);
+            }
+            break;
     }
     glutPostRedisplay(); // renueva el contenido de la ventana de vision
 }
 
 /**
- * M�todo que define la c�mara de visi�n y el viewport. Se llama autom�ticamente
- * cuando se cambia el tama�o de la ventana.
+ * Método que define la cámara de visión y el viewport. Se llama automáticamente
+ * cuando se cambia el tamaño de la ventana.
  * @param w Nuevo ancho de la ventana
  * @param h Nuevo alto de la ventana
- * @pre Se asume que todos los par�metros tienen valores v�lidos
+ * @pre Se asume que todos los parámetros tienen valores válidos
  */
 void igvInterfaz::reshapeFunc(int w, int h) {  // dimensiona el viewport al nuevo ancho y alto de la ventana
-    // guardamos valores nuevos de la ventana de visualizaci�n
+    // guardamos valores nuevos de la ventana de visualización
     _instancia->set_ancho_ventana(w);
     _instancia->set_alto_ventana(h);
 
-    // establece los par�metros de la c�mara y de la proyecci�n
+    // establece los parámetros de la cámara y de la proyección
     _instancia->camara.aplicar();
 }
 
 /**
- * M�todo para visualizar la escena
+ * Método para visualizar la escena
  */
 void igvInterfaz::displayFunc() {
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT); // borra la ventana y el z-buffer
@@ -170,7 +255,7 @@ void igvInterfaz::displayFunc() {
     // se establece el viewport
     glViewport(0, 0, _instancia->get_ancho_ventana(), _instancia->get_alto_ventana());
 
-    // establece los par�metros de la c�mara y de la proyecci�n
+    // establece los parámetros de la cámara y de la proyección
     _instancia->camara.aplicar();
 
     //visualiza la escena
@@ -181,46 +266,156 @@ void igvInterfaz::displayFunc() {
 }
 
 /**
- * M�todo para inicializar los callbacks GLUT
+ * Callback para el menú de materiales
+ * @param opcion Opción seleccionada del menú
+ */
+void igvInterfaz::menuMateriales(int opcion) {
+    _instancia->escena.setMaterialActivo(opcion);
+    glutPostRedisplay();
+}
+
+/**
+ * Callback para el menú de texturas
+ * @param opcion Opción seleccionada del menú
+ */
+void igvInterfaz::menuTexturas(int opcion) {
+    _instancia->escena.setTexturaActiva(opcion);
+    glutPostRedisplay();
+}
+
+/**
+ * Callback para el menú de activar/desactivar luces
+ * @param opcion Opción seleccionada del menú
+ */
+void igvInterfaz::menuLuces(int opcion) {
+    switch(opcion) {
+        case 0: // Toggle luz puntual
+            if(_instancia->escena.estaEncendidaLuzPuntual()) {
+                _instancia->escena.activarLuzPuntual(false);
+            } else {
+                _instancia->escena.activarLuzPuntual(true);
+            }
+            break;
+        case 1: // Toggle luz direccional
+            if(_instancia->escena.estaEncendidaLuzDireccional()) {
+                _instancia->escena.activarLuzDireccional(false);
+            } else {
+                _instancia->escena.activarLuzDireccional(true);
+            }
+            break;
+        case 2: // Toggle cono de luz
+            if(_instancia->escena.estaEncendidaLuzCono()) {
+                _instancia->escena.activarLuzCono(false);
+            } else {
+                _instancia->escena.activarLuzCono(true);
+            }
+            break;
+    }
+    glutPostRedisplay();
+}
+
+/**
+ * Callback para el menú de mover luces
+ * @param opcion Opción seleccionada del menú
+ */
+void igvInterfaz::menuMoverLuces(int opcion) {
+    switch(opcion) {
+        case 0: // Desactivar movimiento
+            _instancia->set_luz_moviendo(LUZ_NINGUNA);
+            printf("Modo movimiento desactivado\n");
+            break;
+        case 1: // Mover luz puntual
+            _instancia->set_luz_moviendo(LUZ_PUNTUAL);
+            printf("Modo movimiento: Luz Puntual (Flechas: X/Y, Re/Av Pag: Z)\n");
+            break;
+        case 2: // Mover cono de luz
+            _instancia->set_luz_moviendo(LUZ_CONO);
+            printf("Modo movimiento: Cono de Luz (Flechas: X/Y, Re/Av Pag: Z)\n");
+            break;
+    }
+}
+
+/**
+ * Callback para el menú principal
+ * @param opcion Opción seleccionada del menú
+ */
+void igvInterfaz::menuPrincipal(int opcion) {
+    // El menú principal solo contiene submenús
+}
+
+/**
+ * Método para inicializar los callbacks GLUT
  */
 void igvInterfaz::inicializa_callbacks() {
     glutKeyboardFunc(keyboardFunc);
     glutReshapeFunc(reshapeFunc);
     glutDisplayFunc(displayFunc);
     glutSpecialFunc(specialFunc);
+
+    // Crear submenú de materiales
+    int submenuMateriales = glutCreateMenu(menuMateriales);
+    glutAddMenuEntry("Material 1 (Rojo oscuro)", 0);
+    glutAddMenuEntry("Material 2 (Azul brillante)", 1);
+    glutAddMenuEntry("Material 3 (Verde metalico)", 2);
+
+    // Crear submenú de texturas
+    int submenuTexturas = glutCreateMenu(menuTexturas);
+    glutAddMenuEntry("Textura 1 (Mapa)", 0);
+    glutAddMenuEntry("Textura 2 (Textura 2)", 1);
+    glutAddMenuEntry("Textura 3 (Tablero)", 2);
+
+    // Crear submenú de activar/desactivar luces
+    int submenuLuces = glutCreateMenu(menuLuces);
+    glutAddMenuEntry("ON/OFF Luz Puntual", 0);
+    glutAddMenuEntry("ON/OFF Luz Direccional", 1);
+    glutAddMenuEntry("ON/OFF Cono de Luz", 2);
+
+    // Crear submenú de mover luces
+    int submenuMoverLuces = glutCreateMenu(menuMoverLuces);
+    glutAddMenuEntry("Desactivar movimiento", 0);
+    glutAddMenuEntry("Mover Luz Puntual", 1);
+    glutAddMenuEntry("Mover Cono de Luz", 2);
+
+    // Crear menú principal
+    glutCreateMenu(menuPrincipal);
+    glutAddSubMenu("Materiales", submenuMateriales);
+    glutAddSubMenu("Texturas", submenuTexturas);
+    glutAddSubMenu("Activar/Desactivar Luces", submenuLuces);
+    glutAddSubMenu("Mover Luces", submenuMoverLuces);
+    glutAttachMenu(GLUT_RIGHT_BUTTON);
 }
 
 /**
- * M�todo para consultar el ancho de la ventana de visualizaci�n
- * @return El valor almacenado como ancho de la ventana de visualizaci�n
+ * Método para consultar el ancho de la ventana de visualización
+ * @return El valor almacenado como ancho de la ventana de visualización
  */
 int igvInterfaz::get_ancho_ventana() {
     return ancho_ventana;
 }
 
 /**
- * M�todo para consultar el alto de la ventana de visualizaci�n
- * @return El valor almacenado como alto de la ventana de visualizaci�n
+ * Método para consultar el alto de la ventana de visualización
+ * @return El valor almacenado como alto de la ventana de visualización
  */
 int igvInterfaz::get_alto_ventana() {
     return alto_ventana;
 }
 
 /**
- * M�todo para cambiar el ancho de la ventana de visualizaci�n
- * @param _ancho_ventana Nuevo valor para el ancho de la ventana de visualizaci�n
- * @pre Se asume que el par�metro tiene un valor v�lido
- * @post El ancho de ventana almacenado en la aplicaci�n cambia al nuevo valor
+ * Método para cambiar el ancho de la ventana de visualización
+ * @param _ancho_ventana Nuevo valor para el ancho de la ventana de visualización
+ * @pre Se asume que el parámetro tiene un valor válido
+ * @post El ancho de ventana almacenado en la aplicación cambia al nuevo valor
  */
 void igvInterfaz::set_ancho_ventana(int _ancho_ventana) {
     ancho_ventana = _ancho_ventana;
 }
 
 /**
- * M�todo para cambiar el alto de la ventana de visualizaci�n
- * @param _alto_ventana Nuevo valor para el alto de la ventana de visualizaci�n
- * @pre Se asume que el par�metro tiene un valor v�lido
- * @post El alto de ventana almacenado en la aplicaci�n cambia al nuevo valor
+ * Método para cambiar el alto de la ventana de visualización
+ * @param _alto_ventana Nuevo valor para el alto de la ventana de visualización
+ * @pre Se asume que el parámetro tiene un valor válido
+ * @post El alto de ventana almacenado en la aplicación cambia al nuevo valor
  */
 void igvInterfaz::set_alto_ventana(int _alto_ventana) {
     alto_ventana = _alto_ventana;
